@@ -196,3 +196,43 @@ describe('7f — FindQuerySchema (via find)', () => {
     expect(FindQuery().safeParse({ widgetType: 'image' }).success).toBe(false)
   })
 })
+
+//----------------------------------------------------------------------------//
+//             7g — nested-card params (card_add / card_move)                  //
+//----------------------------------------------------------------------------//
+
+describe('7g — card_add.parent_id', () => {
+  const ParentId = () => schema('card_add', 'parent_id')
+
+  it('a string id: valid', () => {
+    expect(ParentId().safeParse('bc-card-2').success).toBe(true)
+  })
+  it('null: valid (deck root)', () => {
+    expect(ParentId().safeParse(null).success).toBe(true)
+  })
+  it('omitted (undefined): valid (optional)', () => {
+    expect(ParentId().safeParse(undefined).success).toBe(true)
+  })
+  it('a number: invalid', () => {
+    expect(ParentId().safeParse(7).success).toBe(false)
+  })
+})
+
+describe('7h — card_move params', () => {
+  it('card_id is a required string', () => {
+    expect(schema('card_move', 'card_id').safeParse('bc-card-1').success).toBe(true)
+    expect(schema('card_move', 'card_id').safeParse(undefined).success).toBe(false)
+  })
+  it('parent_id accepts string / null / omitted', () => {
+    const P = schema('card_move', 'parent_id')
+    expect(P.safeParse('bc-card-2').success).toBe(true)
+    expect(P.safeParse(null).success).toBe(true)
+    expect(P.safeParse(undefined).success).toBe(true)
+  })
+  it('index must be a non-negative integer when given', () => {
+    const I = schema('card_move', 'index')
+    expect(I.safeParse(0).success).toBe(true)
+    expect(I.safeParse(-1).success).toBe(false)
+    expect(I.safeParse(undefined).success).toBe(true)
+  })
+})

@@ -120,7 +120,7 @@
 /**** createServer — builds a fresh McpServer with all BrowserCard tools ****/
 
   export function createServer (getSessionId = () => undefined) {
-    const Server = new McpServer({ name:'BrowserCard-AI-Broker', version:'1.0.0' })
+    const Server = new McpServer({ name:'BrowserCard-AI-Broker', version:'1.1.0' })
 
     const registerTool = Server.tool.bind(Server)
 
@@ -178,7 +178,9 @@
 
     Server.tool(
       'list_cards',
-      'Lists all cards in the deck with their id, name, widget count, and whether a script is present.',
+      'Lists all cards in the deck (depth-first, parents before children). Each entry has ' +
+      'id, name, parent_id (null at deck root), depth, path (ancestor names + own name ' +
+      'joined by "/"), widget_count, child_count and whether a script is present.',
       {},
       async () => proxy('list_cards')
     )
@@ -215,24 +217,49 @@
 
     Server.tool(
       'card_add',
-      'Adds a new card to the deck and returns its generated id. ' +
-      'Appends at the end when no index is given.',
-      { props:CardPropsSchema, index:z.number().int().optional() },
-      async ({ props, index }) => proxy('card_add', { props, index })
+      'Adds a new card to the deck and returns its generated id. With parent_id the new ' +
+      'card becomes a child of that card; without it (or null) the card is added at the ' +
+      'deck root. index is the 0-based position within the destination (sibling) list; ' +
+      'the card is appended when index is omitted. A "/" in props.Name is stripped (it is ' +
+      'reserved as the card-path separator).',
+      {
+        props:     CardPropsSchema,
+        parent_id: z.string().nullable().optional()
+          .describe('id of the parent card; null/omitted = deck root'),
+        index:     z.number().int().optional(),
+      },
+      async ({ props, parent_id, index }) => proxy('card_add', { props, parent_id, index })
     )
 
     Server.tool(
       'card_delete',
-      'Deletes a card and all its widgets from the deck.',
+      'Deletes a card AND its entire subtree (all nested cards and their widgets, cascade). ' +
+      'To keep nested cards, move them out first with card_move.',
       { card_id:z.string() },
       async ({ card_id }) => proxy('card_delete', { card_id })
     )
 
     Server.tool(
       'card_reorder',
-      'Moves a card to a new position (0-based) within the deck.',
+      'Moves a card to a new 0-based position within its own sibling list ' +
+      '(relative to the cards that share the same parent).',
       { card_id:z.string(), new_index:z.number().int().min(0) },
       async ({ card_id, new_index }) => proxy('card_reorder', { card_id, new_index })
+    )
+
+    Server.tool(
+      'card_move',
+      'Moves a card (together with its whole subtree) under a new parent. parent_id ' +
+      'null/omitted moves the card to the deck root. index is the 0-based position within ' +
+      'the destination sibling list. Fails if the card or parent is unknown, or if the ' +
+      'move would create a cycle (moving a card under itself or one of its descendants).',
+      {
+        card_id:   z.string(),
+        parent_id: z.string().nullable().optional()
+          .describe('id of the new parent card; null/omitted = deck root'),
+        index:     z.number().int().min(0).optional(),
+      },
+      async ({ card_id, parent_id, index }) => proxy('card_move', { card_id, parent_id, index })
     )
 
   /**** group 5 — widgets ****/

@@ -1,6 +1,6 @@
 {
   "name":        "browsercard-ai-broker",
-  "version":     "0.0.1",
+  "version":     "0.1.0",
   "description": "MCP server that proxies between an LLM and a running BrowserCard instance",
   "license": "MIT",
   "author": "Andreas Rozek <a.rozek@gmx.de> (https://www.rozek.de)",

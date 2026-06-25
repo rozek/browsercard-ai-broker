@@ -282,6 +282,23 @@ These schemas are module-internal; test them by driving registered tool handlers
 | 7f-4 | `widgetType:'button'` | Valid |
 | 7f-5 | `widgetType:'image'` | Zod error |
 
+### 7g — `card_add.parent_id` (nested cards)
+
+| # | Case | Expected |
+|---|------|----------|
+| 7g-1 | `'bc-card-2'` (string) | Valid |
+| 7g-2 | `null` (deck root) | Valid |
+| 7g-3 | omitted (`undefined`) | Valid (optional) |
+| 7g-4 | a number | Zod error |
+
+### 7h — `card_move` params
+
+| # | Case | Expected |
+|---|------|----------|
+| 7h-1 | `card_id` string / `undefined` | Valid / Zod error (required) |
+| 7h-2 | `parent_id` string / null / omitted | all Valid |
+| 7h-3 | `index` `0` / `-1` / omitted | Valid / Zod error / Valid |
+
 ---
 
 ## Area 8 — MCP tools: forwarding to BC
@@ -303,9 +320,10 @@ For each tool, verify that:
 | `find` | `find` | `{ query }` |
 | `card_get` | `card_get` | `{ card_id }` |
 | `card_patch` | `card_patch` | `{ card_id, props }` |
-| `card_add` | `card_add` | `{ props, index? }` |
-| `card_delete` | `card_delete` | `{ card_id }` |
-| `card_reorder` | `card_reorder` | `{ card_id, new_index }` |
+| `card_add` | `card_add` | `{ props, parent_id?, index? }` |
+| `card_delete` | `card_delete` | `{ card_id }` (cascade: deletes the subtree) |
+| `card_reorder` | `card_reorder` | `{ card_id, new_index }` (relative to siblings) |
+| `card_move` | `card_move` | `{ card_id, parent_id?, index? }` (re-parent + subtree) |
 | `widget_get` | `widget_get` | `{ card_id, widget_id }` |
 | `widget_patch` | `widget_patch` | `{ card_id, widget_id, props }` |
 | `widget_add` | `widget_add` | `{ card_id, type, props?, rect?, index? }` |

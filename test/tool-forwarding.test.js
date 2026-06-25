@@ -1,7 +1,7 @@
 /**
  * Area 8 — MCP tool forwarding
  *
- * For each of the 27 proxy-based tools (all except connection_status and
+ * For each of the 28 proxy-based tools (all except connection_status and
  * live_screenshot), verify that:
  *   1. The correct method string is forwarded to sendRequest.
  *   2. The correct params object is forwarded.
@@ -119,9 +119,24 @@ describe('8 — tool forwarding to sendRequest', () => {
     expectProxy('card_delete', { card_id: 'bc-card-1' })
   })
 
+  it('card_add: forwards parent_id when given (nested insertion)', async () => {
+    await invoke('card_add', { props: { Name: 'Child' }, parent_id: 'bc-card-2', index: 0 })
+    expectProxy('card_add', { props: { Name: 'Child' }, parent_id: 'bc-card-2', index: 0 })
+  })
+
   it('card_reorder: forwards card_reorder with card_id and new_index', async () => {
     await invoke('card_reorder', { card_id: 'bc-card-1', new_index: 3 })
     expectProxy('card_reorder', { card_id: 'bc-card-1', new_index: 3 })
+  })
+
+  it('card_move: forwards card_id, parent_id and index', async () => {
+    await invoke('card_move', { card_id: 'bc-card-4', parent_id: 'bc-card-2', index: 1 })
+    expectProxy('card_move', { card_id: 'bc-card-4', parent_id: 'bc-card-2', index: 1 })
+  })
+
+  it('card_move: forwards parent_id null (move to deck root)', async () => {
+    await invoke('card_move', { card_id: 'bc-card-3', parent_id: null })
+    expectProxy('card_move', { card_id: 'bc-card-3', parent_id: null, index: undefined })
   })
 
   // Group 5 — widgets

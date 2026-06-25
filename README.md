@@ -115,12 +115,12 @@ In BrowserCard, configure its MCP connector to reach `ws://localhost:3457/bc` us
 
 ## Available tools
 
-29 tools in 9 groups. Every tool except `connection_status` requires a connected BrowserCard instance.
+30 tools in 9 groups. Every tool except `connection_status` requires a connected BrowserCard instance.
 
 - **connection** — `connection_status` (works even without a connected tab)
 - **deck** — `deck_get`, `deck_patch`, `deck_save`
 - **navigation** — `list_cards`, `list_widgets`, `find`
-- **cards** — `card_get`, `card_patch`, `card_add`, `card_delete`, `card_reorder`
+- **cards** — `card_get`, `card_patch`, `card_add`, `card_delete`, `card_reorder`, `card_move`
 - **widgets** — `widget_get`, `widget_patch`, `widget_add`, `widget_delete`, `widget_transfer`, `widget_reorder`
 - **geometry** — `widget_get_rect`, `widget_set_rect` (pixel rects, abstracting BrowserCard's anchor/offset model)
 - **scripting** — `script_get`, `script_set`
@@ -128,6 +128,8 @@ In BrowserCard, configure its MCP connector to reach `ws://localhost:3457/bc` us
 - **live interaction** — `live_eval`, `live_send`, `live_navigate`, `live_screenshot`
 
 Each tool's inputs are validated with [Zod](https://zod.dev) before being forwarded, and results are returned as MCP text content (`live_screenshot` returns image content).
+
+**Nested cards.** Cards can be nested into a hierarchy. `list_cards` reports each card's `parent_id`, `depth` and `path` (ancestor names + own name, `/`-joined); `card_add` accepts an optional `parent_id` to insert a child; `card_move` re-parents a card with its whole subtree (rejecting cycles); `card_delete` removes a card together with its subtree (cascade); `card_reorder`'s index is relative to the card's siblings. Cards are still addressed by their stable `id` — `path` is a read-only convenience and `/` is therefore not allowed inside names.
 
 ## Building from source
 
