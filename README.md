@@ -131,6 +131,29 @@ Each tool's inputs are validated with [Zod](https://zod.dev) before being forwar
 
 **Nested cards.** Cards can be nested into a hierarchy. `list_cards` reports each card's `parent_id`, `depth` and `path` (ancestor names + own name, `/`-joined); `card_add` accepts an optional `parent_id` to insert a child; `card_move` re-parents a card with its whole subtree (rejecting cycles); `card_delete` removes a card together with its subtree (cascade); `card_reorder`'s index is relative to the card's siblings. Cards are still addressed by their stable `id` — `path` is a read-only convenience and `/` is therefore not allowed inside names.
 
+## Agent Skills
+
+The `skills/` folder contains two ready-made [Agent Skills](https://docs.claude.com/en/docs/agents-and-tools/agent-skills/overview) that make an AI assistant considerably more effective when working with the broker:
+
+- **`skills/browsercard-live`** — teaches the assistant *how to drive a live deck through the broker*: always check `connection_status` first, explore the deck structure before editing, use the addressing and target conventions correctly (stable `bc-card-N` / `bc-widget-N` ids, `"deck"` / `"<card>"` / `"<card>/<widget>"` targets), call `deck_save` when persistence matters, and edit carefully while the user may be working in the same tab.
+- **`skills/browsercard-reference`** — the knowledge companion: BrowserCard's data model, the complete property reference for all widget types (`button`, `field`, `shape`, `picture`, `generic`) and the full scripting API. With it, the assistant writes correct `widget_add`, `widget_patch` and `script_set` calls on the first try instead of probing the deck with exploratory `widget_get` calls.
+
+Install **both** skills — `browsercard-live` provides the workflow, `browsercard-reference` the background knowledge, and the former refers to the latter.
+
+Each skill is a plain folder with a `SKILL.md`, following the common Agent-Skills format. Installation therefore is just a copy:
+
+```bash
+# Claude Code — personal (available in all projects):
+cp -r skills/browsercard-live skills/browsercard-reference ~/.claude/skills/
+
+# Claude Code — per project (shared with the team via git):
+cp -r skills/browsercard-live skills/browsercard-reference .claude/skills/
+```
+
+For claude.ai or the Claude desktop app, zip each skill folder and upload it under *Settings → Capabilities → Skills*. Other skill-capable assistants work analogously — consult their documentation for the proper skills directory.
+
+Once installed, the skills activate automatically whenever a conversation touches a running BrowserCard deck — no manual invocation needed (explicit requests like "use the browsercard-live skill" work, too).
+
 ## Building from source
 
 ```bash
@@ -144,7 +167,7 @@ This runs [esbuild](https://esbuild.github.io) to bundle `src/index.js` and its 
 Internally the process is split into three modules under `src/`:
 
 - **`src/Broker.js`** — the WebSocket server. It accepts exactly one BrowserCard connection at a time, authenticates it with a shared token, tracks the connection state (deck name, current card, connected-at timestamp), and routes requests/responses by UUID with a 30-second timeout.
-- **`src/createServer.js`** — the MCP server factory. It registers all 29 tools with their Zod input schemas and forwards each call to BrowserCard via the broker. A fresh MCP server is created per MCP session; all sessions share the one broker singleton.
+- **`src/createServer.js`** — the MCP server factory. It registers all 30 tools with their Zod input schemas and forwards each call to BrowserCard via the broker. A fresh MCP server is created per MCP session; all sessions share the one broker singleton.
 - **`src/index.js`** — the HTTP entry point. It wires up Express, the Streamable-HTTP transport (one transport per session), the `/health` endpoint, and the startup guards.
 
 A build step bundles all three into a single distributable file (see [Building from source](#building-from-source)).

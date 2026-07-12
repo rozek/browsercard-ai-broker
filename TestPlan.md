@@ -11,7 +11,7 @@ The broker consists of three modules under `src/`:
 | File | Responsibility |
 |------|---------------|
 | `src/Broker.js`       | WebSocket server — connection lifecycle, auth, request routing |
-| `src/createServer.js` | MCP server factory — 29 tools in 9 groups, Zod input schemas, `proxy()` helper, per-tool logging wrapper |
+| `src/createServer.js` | MCP server factory — 30 tools in 9 groups, Zod input schemas, `proxy()` helper, per-tool logging wrapper |
 | `src/index.js`        | HTTP entry point — Express + MCP-over-Streamable-HTTP transport, `/health` endpoint, startup guards |
 
 A build step bundles all three into a single distributable: `npm run build` (esbuild) emits `dist/BrowserCard-AI-Broker.js` with the npm dependencies kept external.
